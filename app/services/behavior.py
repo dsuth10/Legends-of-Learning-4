@@ -125,64 +125,6 @@ def _log_behavior_penalty(
         logger.warning("BEHAVIOR_PENALTY audit failed: %s", exc)
 
 
-def deduct_hp_for_behavior(
-    character: Character,
-    classroom_id: int,
-    teacher_user_id: Optional[int],
-    hp_amount: int,
-    description: str,
-    infraction_id: Optional[int] = None,
-) -> Dict[str, Any]:
-    """Apply HP loss, log incident, optionally start fallen flow."""
-    if hp_amount <= 0:
-        raise ValueError("hp_amount must be positive")
-    student = Student.query.get(character.student_id)
-    if not student or student.class_id != classroom_id:
-        raise ValueError("Character is not in this classroom")
-
-    incident = BehaviorIncident(
-        character_id=character.id,
-        classroom_id=classroom_id,
-        infraction_id=infraction_id,
-        hp_deducted=hp_amount,
-        applied_by_user_id=teacher_user_id,
-        description=description,
-    )
-    db.session.add(incident)
-    db.session.flush()
-
-    character.health = max(0, character.health - hp_amount)
-    db.session.add(character)
-    db.session.flush()
-
-    fallen = None
-    if character.health == 0:
-        fallen = initiate_fall(character, classroom_id, incident=incident)
-
-    db.session.commit()
-
-    _log_behavior_penalty(
-        character,
-        teacher_user_id,
-        {
-            "incident_id": incident.id,
-            "hp_deducted": hp_amount,
-            "description": description,
-            "infraction_id": infraction_id,
-            "fallen_event_id": fallen.id if fallen else None,
-        },
-    )
-
-    return {
-        "success": True,
-        "health": character.health,
-        "max_health": character.max_health,
-        "incident_id": incident.id,
-        "fallen_event_id": fallen.id if fallen else None,
-        "awaiting_rescue": bool(fallen),
-    }
-
-
 def get_die_face(classroom_id: int, face_number: int) -> Optional[CursedDieFace]:
     return CursedDieFace.query.filter_by(
         classroom_id=classroom_id, face_number=face_number
@@ -450,48 +392,6 @@ def attempt_rescue_revive(
     return {"success": True, "message": "Rescued."}
 
 
-def _apply_cascade_team_damage(
-    resolved_fallen: FallenEvent,
-    depth: int,
-) -> List[int]:
-    """Teammates lose cascade HP; new falls get awaiting events. Returns new fallen_event ids."""
-    if depth >= MAX_CASCADE_DEPTH:
-        return []
-    settings = get_or_create_settings(resolved_fallen.classroom_id)
-    amt = settings.cascade_hp_damage or 0
-    if amt <= 0:
-        return []
-
-    victim = resolved_fallen.character
-    if not victim.clan_id:
-        return []
-
-    mates = (
-        Character.query.filter_by(clan_id=victim.clan_id, is_active=True)
-        .filter(Character.id != victim.id)
-        .all()
-    )
-
-    new_ids: List[int] = []
-    for m in mates:
-        m.health = max(0, m.health - amt)
-        db.session.add(m)
-    db.session.flush()
-
-    for m in mates:
-        if m.health == 0 and not get_active_awaiting_fallen(m.id):
-            fe = initiate_fall(
-                m,
-                resolved_fallen.classroom_id,
-                incident=None,
-                trigger=FallenTriggerSource.CASCADE,
-            )
-            if fe:
-                new_ids.append(fe.id)
-    db.session.flush()
-    return new_ids
-
-
 def resolve_expired_falls(classroom_id: int) -> List[Dict[str, Any]]:
     """Auto-roll die for falls past rescue deadline."""
     now = datetime.utcnow()
@@ -521,3 +421,12 @@ def serialize_fallen_event(fe: FallenEvent) -> Dict[str, Any]:
         "is_nothing": bool(face and face.is_nothing),
         "team_damage_applied": fe.team_damage_applied,
     }
+
+
+# HP-loss paths live in behavior_hp so this module stays near the size limit.
+# Re-exported because routes and tests call them on this module.
+from app.services.behavior_hp import (  # noqa: E402
+    _apply_cascade_team_damage,
+    _log_hp_protected,
+    deduct_hp_for_behavior,
+)

@@ -137,14 +137,14 @@
                       <option value="{{ inf.id }}" data-hp="{{ inf.hp_cost }}">{{ inf.name }} (−{{ inf.hp_cost }} HP)</option>
                       {% endfor %}
                     </select>
-                    <button type="button" class="btn btn-sm btn-warning deduct-hp-btn" data-character-id="{{ student.character.id }}">Deduct HP</button>
+                    <button type="button" class="btn btn-sm btn-warning deduct-hp-btn" data-character-id="{{ student.character.id }}" data-character-name="{{ student.character.name }}">Deduct HP</button>
                   </div>
                   <div class="mb-2">
                     <label class="form-label small mb-0">Custom deduction</label>
                     <div class="input-group input-group-sm">
                       <input type="number" class="form-control custom-hp-input" min="1" max="500" placeholder="HP" data-character-id="{{ student.character.id }}" style="max-width: 5rem;">
                       <input type="text" class="form-control custom-reason-input" placeholder="Reason" data-character-id="{{ student.character.id }}">
-                      <button type="button" class="btn btn-outline-warning custom-deduct-btn" data-character-id="{{ student.character.id }}">Apply</button>
+                      <button type="button" class="btn btn-outline-warning custom-deduct-btn" data-character-id="{{ student.character.id }}" data-character-name="{{ student.character.name }}">Apply</button>
                     </div>
                   </div>
                   {% set fe = fallen_by_character.get(student.character.id) %}
@@ -375,6 +375,33 @@ document.addEventListener('DOMContentLoaded', function() {
     return resp.json();
   }
 
+
+  function deductionMessage(data, fallenText, characterName) {
+    const parts = [];
+    const who = characterName || 'Student';
+    if (data.guardian) {
+      parts.push(data.guardian.name + ' (Protect Ally) took ' + data.hp_redirected + ' HP for ' + who + '.');
+      if (data.guardian.hp_absorbed) parts.push(data.guardian.name + "'s shield absorbed " + data.guardian.hp_absorbed + ' HP.');
+      if (data.guardian.fallen_event_id) parts.push(data.guardian.name + ' has fallen.');
+    } else {
+      (data.shields || []).forEach(function(sh) {
+        parts.push((sh.source || 'Shield') + ' absorbed ' + sh.absorbed + ' HP.');
+      });
+    }
+    if (typeof data.hp_applied === 'number') {
+      parts.push(who + ' lost ' + data.hp_applied + ' HP.');
+    } else {
+      parts.push('HP deducted.');
+    }
+    if (data.awaiting_rescue) parts.push(fallenText);
+    return parts.join(' ');
+  }
+
+  function characterNameFor(characterId) {
+    const btn = document.querySelector('.custom-deduct-btn[data-character-id="' + characterId + '"]');
+    return (btn && btn.dataset.characterName) || 'Student';
+  }
+
   document.querySelectorAll('.deduct-hp-btn').forEach(btn => {
     btn.addEventListener('click', async function() {
       const cid = parseInt(btn.dataset.characterId, 10);
@@ -388,7 +415,7 @@ document.addEventListener('DOMContentLoaded', function() {
       try {
         const data = await postDeduction(cid, { infraction_id: infId });
         if (data.success) {
-          alert(data.awaiting_rescue ? 'HP deducted. Student has fallen — awaiting rescue or die roll.' : 'HP deducted.');
+          alert(deductionMessage(data, 'Student has fallen — awaiting rescue or die roll.', characterNameFor(cid)));
           window.location.reload();
         } else {
           alert(data.message || 'Failed');
@@ -419,7 +446,7 @@ document.addEventListener('DOMContentLoaded', function() {
       try {
         const data = await postDeduction(cid, { custom_hp: hp, custom_description: reason.trim() });
         if (data.success) {
-          alert(data.awaiting_rescue ? 'HP deducted. Student has fallen.' : 'HP deducted.');
+          alert(deductionMessage(data, 'Student has fallen.', characterNameFor(cid)));
           window.location.reload();
         } else {
           alert(data.message || 'Failed');

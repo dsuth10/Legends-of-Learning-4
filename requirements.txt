@@ -13,3 +13,4 @@ numpy>=1.24
 pydantic>=2.0
 Flask-JWT-Extended>=4.6.0
 email-validator
+tzdata

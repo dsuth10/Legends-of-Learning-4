@@ -42,6 +42,11 @@ def init_db(app):
         FallenStatus,
         FallenTriggerSource,
     )
+    from app.models.power_effects import (
+        PrivilegeRequest,
+        ClassroomPrivilegeSetting,
+        PowerGuard,
+    )
     from app.models.adventure import (
         Adventure,
         AdventureNode,

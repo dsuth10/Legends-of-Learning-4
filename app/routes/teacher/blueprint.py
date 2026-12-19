@@ -24,3 +24,17 @@ def student_required(f):
             abort(403)
         return f(*args, **kwargs)
     return decorated_function 
+
+@teacher_bp.app_context_processor
+def _inject_pending_privilege_count():
+    """Pending privilege requests for the signed-in teacher (nav badge)."""
+    try:
+        from app.models.user import UserRole
+
+        if current_user.is_authenticated and current_user.role == UserRole.TEACHER:
+            from app.services import privileges
+
+            return {"pending_privilege_count": privileges.pending_count_for_teacher(current_user.id)}
+    except Exception:  # pragma: no cover - never break page rendering for a badge
+        pass
+    return {"pending_privilege_count": 0}

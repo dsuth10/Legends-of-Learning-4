@@ -51,8 +51,17 @@ class Ability(Base):
     pp_cost = db.Column(db.Integer, default=1, nullable=False)  # Power Points to learn
     is_default = db.Column(db.Boolean, default=True, nullable=False)
     created_by_teacher_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
-    # Optional effect hook for non-standard resolution (revive, full party heal, restore ally power)
+    # Optional effect hook for non-standard resolution (revive, full party heal, restore ally power, guard)
     special_effect = db.Column(db.String(32), nullable=True)
+    # Stable catalogue identity for default powers (spec 006); null for teacher-created powers
+    catalogue_key = db.Column(db.String(64), nullable=True, unique=True, index=True)
+    # When true, flask sync-powers leaves this default power's effects untouched
+    is_customised = db.Column(db.Boolean, nullable=False, default=False)
+
+    @property
+    def is_privilege(self) -> bool:
+        """Classroom privilege: a utility power with no special game effect (needs teacher approval)."""
+        return (self.type or "").lower() == "utility" and not (self.special_effect or "").strip()
 
     prerequisite = db.relationship(
         'Ability',

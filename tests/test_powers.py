@@ -266,6 +266,30 @@ def test_execute_heal_basic(db_session, powers_ctx):
     assert ch.health == 70
 
 
+def test_execute_buff_grants_spendable_power(db_session, powers_ctx):
+    ch = powers_ctx['character']
+    ch.power = 4
+    ab = _make_power(type='buff', power=3, special_effect=None)
+    res = execute_ability_effect(ch, ab, ch)
+    assert res['success'] is True
+    assert ch.power == 7
+    assert ch.status_effects.count() == 0
+    ch.power = ch.max_power
+    res = execute_ability_effect(ch, ab, ch)
+    assert res['success'] is False
+    assert 'full power' in res['message']
+
+
+def test_execute_heal_refuses_fallen_target(db_session, powers_ctx):
+    ch = powers_ctx['character']
+    ch.health = 0
+    ab = _make_power(type='heal', power=20, special_effect=None)
+    res = execute_ability_effect(ch, ab, ch)
+    assert res['success'] is False
+    assert 'only Revive' in res['message']
+    assert ch.health == 0
+
+
 def test_execute_attack(db_session, powers_ctx):
     caster = powers_ctx['character']
     target = Character(

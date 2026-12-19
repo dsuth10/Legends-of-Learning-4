@@ -169,11 +169,26 @@ def character():
             active_status_effects=active_status_effects,
             fallen_self=fallen_self,
             clan_fallen=clan_fallen,
+            **_protection_context(main_character),
         ))
     except Exception as e:
         logger.error(f"Error loading character page: {str(e)}", exc_info=True)
         flash('An error occurred while loading your character. Please try again.', 'danger')
         return redirect(url_for('student.character'))
+
+
+def _protection_context(character):
+    """Shields and guards for the character page (spec 006)."""
+    from app.services.power_catalogue import icon_url_for
+
+    empty = {'active_shields': [], 'incoming_guard': None, 'outgoing_guards': [], 'power_icon_url_for': icon_url_for}
+    if not character:
+        return empty
+    from app.services.protection import protection_summary
+
+    summary = protection_summary(character)
+    summary['power_icon_url_for'] = icon_url_for
+    return summary
 
 
 @student_bp.route('/powers')
@@ -253,6 +268,15 @@ def powers():
             if fe_m:
                 clan_fallen.append(serialize_fallen_event(fe_m))
 
+    from app.services import privileges as privilege_svc
+    from app.services.power_catalogue import icon_url_for
+
+    privilege_svc.expire_stale(character_id=main_character.id)
+    for rows in powers_by_tier.values():
+        for row in rows:
+            row['icon_url'] = icon_url_for(row['ability'])
+    my_requests = privilege_svc.list_for_character(main_character.id)
+
     return render_template(
         'student/powers.html',
         **_chrome(
@@ -260,6 +284,9 @@ def powers():
             clan_targets=clan_targets,
             fallen_self=fallen_self,
             clan_fallen=clan_fallen,
+            disabled_privilege_ids=privilege_svc.disabled_privilege_ids(student_profile.class_id),
+            pending_by_ability=privilege_svc.pending_by_ability(main_character.id),
+            my_requests=my_requests,
         ),
     )
 

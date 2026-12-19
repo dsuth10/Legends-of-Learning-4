@@ -220,13 +220,30 @@ def api_volume_penalty():
         return jsonify({'error': 'Permission denied'}), 403
 
     students = Student.query.filter_by(class_id=class_id, status='active').all()
+    from app.models import db
+    from app.services import protection
+
     affected = []
+    protection_changes = []
     for student in students:
         character = Character.query.filter_by(student_id=student.id, is_active=True).first()
         if not character:
             continue
-        character.take_damage(damage_amount)
+        outcome = protection.apply_protected_hp_loss(character, damage_amount)
+        if outcome.guardian is not None:
+            outcome.guardian.gain_experience(protection.guard_xp(damage_amount))
+            db.session.add(outcome.guardian)
+        if outcome.absorbed or outcome.redirected:
+            protection_changes.append(
+                {
+                    'character_id': character.id,
+                    'absorbed': outcome.absorbed,
+                    'redirected': outcome.redirected,
+                    'applied': outcome.applied,
+                }
+            )
         affected.append(character.id)
+    db.session.commit()
 
     AuditLog.log_event(
         EventType.TOOL_PENALTY,
@@ -241,7 +258,12 @@ def api_volume_penalty():
         },
         ip_address=request.remote_addr,
     )
-    return jsonify({'success': True, 'affected_count': len(affected), 'character_ids': affected})
+    return jsonify({
+        'success': True,
+        'affected_count': len(affected),
+        'character_ids': affected,
+        'protection': protection_changes,
+    })
 
 
 @teacher_bp.route('/api/classroom-tools/volume/reward', methods=['POST'])

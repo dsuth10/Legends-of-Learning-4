@@ -28,7 +28,14 @@ def execute_ability_effect(caster, ability, target, *, skip_assist_xp=False):
 
     _purge_expired_effects(target)
 
-    if effect_type == 'heal':
+    fallen_blocked = (
+        effect_type == 'heal' and special != 'revive' and (target.health or 0) <= 0
+    )
+
+    if fallen_blocked:
+        success = False
+        message = f'{target.name} has fallen — only Revive can bring them back.'
+    elif effect_type == 'heal':
         if special == 'revive':
             if target.health > 0:
                 success = False
@@ -81,36 +88,36 @@ def execute_ability_effect(caster, ability, target, *, skip_assist_xp=False):
             xp_awarded = damage
             caster.gain_experience(xp_awarded)
 
+    elif effect_type in ('defense', 'protect') and special == 'guard':
+        from app.services import protection
+
+        if target.id == caster.id:
+            success = False
+            message = f'{ability.name} must target a clanmate, not yourself.'
+        else:
+            protection.grant_guard(caster, target, ability)
+            message = f'{caster.name} is guarding {target.name} until end of day.'
+
     elif effect_type in ('defense', 'protect'):
-        duration = ability.duration or 1
-        expires_at = datetime.utcnow() + timedelta(minutes=duration)
-        effect = StatusEffect(
-            character_id=target.id,
-            effect_type='protect',
-            stat_affected='defense',
-            amount=ability.power,
-            expires_at=expires_at,
-            source=ability.name,
+        from app.services import protection
+
+        shield = protection.grant_shield(target, ability)
+        amount = shield.amount
+        message = (
+            f'{ability.name}: {amount}-point shield on {target.name} '
+            f'until used or end of day.'
         )
-        db.session.add(effect)
-        amount = ability.power
-        message = f'Protected {target.name} (defense +{ability.power} for {duration} minutes).'
 
     elif effect_type == 'buff':
-        duration = ability.duration or 1
-        stat = 'power'
-        expires_at = datetime.utcnow() + timedelta(minutes=duration)
-        effect = StatusEffect(
-            character_id=target.id,
-            effect_type='buff',
-            stat_affected=stat,
-            amount=ability.power,
-            expires_at=expires_at,
-            source=ability.name,
-        )
-        db.session.add(effect)
-        amount = ability.power
-        message = f'Buffed {target.name} ({stat} +{ability.power} for {duration} minutes).'
+        max_power = target.max_power if target.max_power is not None else target.power
+        gain = min(ability.power or 0, max(0, max_power - (target.power or 0)))
+        if gain <= 0:
+            success = False
+            message = f'{target.name} already has full power.'
+        else:
+            target.power = (target.power or 0) + gain
+            amount = gain
+            message = f'{target.name} gained {gain} power.'
 
     elif effect_type == 'debuff':
         duration = ability.duration or 1

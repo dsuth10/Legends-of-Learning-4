@@ -7,13 +7,14 @@ ABILITY_DATA = [
     # --- Warrior ---
     {
         "name": "Shield Wall",
-        "description": "Classroom: stand your ground — small personal protection. Game: +5 defense to yourself for a short time.",
+        "catalogue_key": "warrior_shield_wall",
+        "description": "Raise a 5-point shield on yourself. It absorbs HP you would lose to behaviour until it's used up or the school day ends.",
         "type": "defense",
         "level_requirement": 1,
         "power": 5,
         "cost": 2,
         "cooldown": 0,
-        "duration": 5,
+        "duration": 0,
         "tier": "basic",
         "class_restriction": "Warrior",
         "target_type": "self",
@@ -22,7 +23,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Battle Cry",
-        "description": "Rally a teammate — they gain a burst of focus (power). Game: +3 power to one ally.",
+        "catalogue_key": "warrior_battle_cry",
+        "description": "Rally a teammate: they immediately gain 3 power (up to their maximum).",
         "type": "buff",
         "level_requirement": 2,
         "power": 3,
@@ -37,7 +39,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Seat Swap",
-        "description": "Real-world privilege: move to an open seat when the teacher allows.",
+        "catalogue_key": "warrior_seat_swap",
+        "description": "Request to move to an open seat. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 3,
         "power": 0,
@@ -52,28 +55,31 @@ ABILITY_DATA = [
     },
     {
         "name": "Protect Ally",
-        "description": "Shield a teammate from the next rough moment. Game: +8 defense to one ally.",
+        "catalogue_key": "warrior_protect_ally",
+        "description": "Guard one clanmate (not yourself). The next time they would lose HP to behaviour today, you take the loss instead and earn XP for it.",
         "type": "defense",
         "level_requirement": 4,
         "power": 8,
         "cost": 4,
         "cooldown": 0,
-        "duration": 5,
+        "duration": 0,
         "tier": "basic",
         "class_restriction": "Warrior",
         "target_type": "single_ally",
         "pp_cost": 1,
+        "special_effect": "guard",
         "prerequisite": "Shield Wall",
     },
     {
         "name": "Fortify",
-        "description": "Brace the whole team. Game: +10 defense to all allies in your clan.",
+        "catalogue_key": "warrior_fortify",
+        "description": "Give every clan member a 10-point shield until it's used up or the school day ends.",
         "type": "defense",
         "level_requirement": 6,
         "power": 10,
         "cost": 5,
         "cooldown": 0,
-        "duration": 5,
+        "duration": 0,
         "tier": "advanced",
         "class_restriction": "Warrior",
         "target_type": "all_allies",
@@ -82,7 +88,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Frontal Assault",
-        "description": "Team homework pass — teacher-defined real-world reward.",
+        "catalogue_key": "warrior_frontal_assault",
+        "description": "Request a team homework pass for your clan. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 8,
         "power": 0,
@@ -97,13 +104,14 @@ ABILITY_DATA = [
     },
     {
         "name": "Iron Will",
-        "description": "Shake off a small setback. Game: strong personal defense buff.",
+        "catalogue_key": "warrior_iron_will",
+        "description": "Raise a 12-point shield on yourself until it's used up or the school day ends.",
         "type": "defense",
         "level_requirement": 10,
         "power": 12,
         "cost": 4,
         "cooldown": 0,
-        "duration": 8,
+        "duration": 0,
         "tier": "advanced",
         "class_restriction": "Warrior",
         "target_type": "self",
@@ -112,13 +120,14 @@ ABILITY_DATA = [
     },
     {
         "name": "Last Stand",
-        "description": "Real-world: help a teammate avoid the worst outcome when they’d hit 0 HP. Game: big protect buff.",
+        "catalogue_key": "warrior_last_stand",
+        "description": "Give one teammate a 15-point shield until it's used up or the school day ends. It doesn't rescue someone who has already fallen.",
         "type": "defense",
         "level_requirement": 13,
         "power": 15,
         "cost": 8,
         "cooldown": 0,
-        "duration": 10,
+        "duration": 0,
         "tier": "elite",
         "class_restriction": "Warrior",
         "target_type": "single_ally",
@@ -127,13 +136,14 @@ ABILITY_DATA = [
     },
     {
         "name": "Unbreakable",
-        "description": "The team holds the line together. Game: +15 defense to all allies.",
-        "type": "buff",
+        "catalogue_key": "warrior_unbreakable",
+        "description": "Give every clan member a 15-point shield until it's used up or the school day ends.",
+        "type": "defense",
         "level_requirement": 16,
         "power": 15,
         "cost": 10,
         "cooldown": 0,
-        "duration": 6,
+        "duration": 0,
         "tier": "elite",
         "class_restriction": "Warrior",
         "target_type": "all_allies",
@@ -143,7 +153,8 @@ ABILITY_DATA = [
     # --- Sorcerer ---
     {
         "name": "Arcane Spark",
-        "description": "Sharpen your own focus. Game: +3 power to yourself.",
+        "catalogue_key": "sorcerer_arcane_spark",
+        "description": "Gain 3 power immediately (up to your maximum).",
         "type": "buff",
         "level_requirement": 1,
         "power": 3,
@@ -158,7 +169,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Mana Transfer",
-        "description": "Share energy with a teammate. Game: +5 power to one ally.",
+        "catalogue_key": "sorcerer_mana_transfer",
+        "description": "Give a teammate 5 power immediately (up to their maximum).",
         "type": "buff",
         "level_requirement": 2,
         "power": 5,
@@ -173,7 +185,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Teleport",
-        "description": "Real-world: short hall pass (e.g. 2 minutes) for materials or restroom.",
+        "catalogue_key": "sorcerer_teleport",
+        "description": "Request a short hall pass (e.g. 2 minutes) for materials or the restroom. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 3,
         "power": 0,
@@ -188,7 +201,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Invisibility",
-        "description": "Real-world: exempt from cold-call for a day (teacher-defined).",
+        "catalogue_key": "sorcerer_invisibility",
+        "description": "Request to be skipped for cold-calling today. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 5,
         "power": 0,
@@ -203,7 +217,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Power Surge",
-        "description": "Big boost for a struggling ally. Game: +8 power to one ally.",
+        "catalogue_key": "sorcerer_power_surge",
+        "description": "Give a teammate 8 power immediately (up to their maximum).",
         "type": "buff",
         "level_requirement": 7,
         "power": 8,
@@ -218,13 +233,14 @@ ABILITY_DATA = [
     },
     {
         "name": "Mana Shield",
-        "description": "Convert focus into protection. Game: defense buff on self.",
+        "catalogue_key": "sorcerer_mana_shield",
+        "description": "Raise an 8-point shield on yourself until it's used up or the school day ends.",
         "type": "defense",
         "level_requirement": 9,
         "power": 8,
         "cost": 5,
         "cooldown": 0,
-        "duration": 6,
+        "duration": 0,
         "tier": "advanced",
         "class_restriction": "Sorcerer",
         "target_type": "self",
@@ -233,7 +249,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Time Warp",
-        "description": "Real-world: earn an extra class game or bonus activity (teacher-defined).",
+        "catalogue_key": "sorcerer_time_warp",
+        "description": "Request an extra class game or bonus activity. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 11,
         "power": 0,
@@ -248,7 +265,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Cheat Death",
-        "description": "When a teammate has fallen (0 HP), roll the Cursed Die twice — they take the better outcome.",
+        "catalogue_key": "sorcerer_cheat_death",
+        "description": "When a teammate has fallen (0 HP), roll the Cursed Die twice and they take the better result.",
         "type": "utility",
         "level_requirement": 12,
         "power": 0,
@@ -264,7 +282,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Arcane Mastery",
-        "description": "Elevate the whole team’s focus. Game: +10 power to all allies.",
+        "catalogue_key": "sorcerer_arcane_mastery",
+        "description": "Every clan member gains 10 power immediately (up to their maximum).",
         "type": "buff",
         "level_requirement": 14,
         "power": 10,
@@ -279,7 +298,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Fountain of Mana",
-        "description": "Fully restore one teammate’s power (focus) for the next stretch.",
+        "catalogue_key": "sorcerer_fountain_of_mana",
+        "description": "Fully refill one teammate's power.",
         "type": "utility",
         "level_requirement": 17,
         "power": 0,
@@ -296,7 +316,8 @@ ABILITY_DATA = [
     # --- Druid ---
     {
         "name": "Minor Heal",
-        "description": "Help a teammate recover. Game: heal 10 HP on one ally.",
+        "catalogue_key": "druid_minor_heal",
+        "description": "Heal a teammate 10 HP. Can't heal someone who has fallen.",
         "type": "heal",
         "level_requirement": 1,
         "power": 10,
@@ -311,7 +332,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Snack Time",
-        "description": "Real-world: eat a snack in class when allowed.",
+        "catalogue_key": "druid_snack_time",
+        "description": "Request to eat a snack in class. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 2,
         "power": 0,
@@ -326,7 +348,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Nature's Touch",
-        "description": "Center yourself. Game: heal 15 HP on yourself.",
+        "catalogue_key": "druid_natures_touch",
+        "description": "Heal yourself 15 HP.",
         "type": "heal",
         "level_requirement": 3,
         "power": 15,
@@ -341,7 +364,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Herbal Remedy",
-        "description": "Real-world: use notes on a quiz/test when the teacher allows.",
+        "catalogue_key": "druid_herbal_remedy",
+        "description": "Request to use your notes on a quiz or test. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 4,
         "power": 0,
@@ -356,7 +380,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Greater Heal",
-        "description": "Strong recovery for a teammate. Game: heal 25 HP.",
+        "catalogue_key": "druid_greater_heal",
+        "description": "Heal a teammate 25 HP. Can't heal someone who has fallen.",
         "type": "heal",
         "level_requirement": 6,
         "power": 25,
@@ -371,7 +396,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Healing Circle",
-        "description": "Support the whole clan. Game: heal 15 HP on each ally.",
+        "catalogue_key": "druid_healing_circle",
+        "description": "Heal every clan member who hasn't fallen 15 HP.",
         "type": "heal",
         "level_requirement": 9,
         "power": 15,
@@ -386,7 +412,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Revive",
-        "description": "Real-world: second chance when a teammate hits 0 HP. Game: bring ally to 1 HP.",
+        "catalogue_key": "druid_revive",
+        "description": "Bring a fallen teammate (0 HP) back with 1 HP and end their fall.",
         "type": "heal",
         "level_requirement": 11,
         "power": 1,
@@ -402,7 +429,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Nature's Blessing",
-        "description": "Major recovery for one ally. Game: heal 40 HP.",
+        "catalogue_key": "druid_natures_blessing",
+        "description": "Heal a teammate 40 HP. Can't heal someone who has fallen.",
         "type": "heal",
         "level_requirement": 14,
         "power": 40,
@@ -417,7 +445,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Rejuvenation",
-        "description": "Restore the whole team. Game: full heal all allies in clan.",
+        "catalogue_key": "druid_rejuvenation",
+        "description": "Fully heal every clan member who hasn't fallen.",
         "type": "heal",
         "level_requirement": 17,
         "power": 0,
@@ -434,7 +463,8 @@ ABILITY_DATA = [
     # --- Universal (any class) ---
     {
         "name": "Quick Rest",
-        "description": "Real-world: short break (e.g. stretch, water).",
+        "catalogue_key": "universal_quick_rest",
+        "description": "Request a short break (stretch or water). Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 5,
         "power": 0,
@@ -449,7 +479,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Study Buddy",
-        "description": "Real-world: pick your partner for paired work.",
+        "catalogue_key": "universal_study_buddy",
+        "description": "Request to pick your partner for paired work. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 7,
         "power": 0,
@@ -464,7 +495,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Music Pass",
-        "description": "Real-world: headphones / quiet music during independent work.",
+        "catalogue_key": "universal_music_pass",
+        "description": "Request to use headphones or quiet music during independent work. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 10,
         "power": 0,
@@ -479,7 +511,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Late Pass",
-        "description": "Real-world: turn in one assignment one day late for full credit.",
+        "catalogue_key": "universal_late_pass",
+        "description": "Request to hand in one assignment a day late for full credit. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 13,
         "power": 0,
@@ -494,7 +527,8 @@ ABILITY_DATA = [
     },
     {
         "name": "Teacher's Pet",
-        "description": "Real-world: positive note or call home (teacher-defined).",
+        "catalogue_key": "universal_teachers_pet",
+        "description": "Request a positive note or call home. Your teacher must approve. Power is refunded if denied.",
         "type": "utility",
         "level_requirement": 16,
         "power": 0,
@@ -528,7 +562,16 @@ def seed_default_abilities(db, ability_model):
     if not new_items:
         return
 
+    from sqlalchemy import inspect as _sa_inspect
+
+    has_key_column = "catalogue_key" in {
+        c["name"] for c in _sa_inspect(db.engine).get_columns(ability_model.__tablename__)
+    }
+
     for item in new_items:
+        extra = {}
+        if has_key_column and item.get("catalogue_key"):
+            extra["catalogue_key"] = item["catalogue_key"]
         row = ability_model(
             name=item["name"],
             type=item["type"],
@@ -546,6 +589,7 @@ def seed_default_abilities(db, ability_model):
             created_by_teacher_id=None,
             prerequisite_id=None,
             special_effect=item.get("special_effect"),
+            **extra,
         )
         db.session.add(row)
         name_to_row[item["name"]] = row

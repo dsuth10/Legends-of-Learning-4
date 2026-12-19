@@ -58,10 +58,11 @@ def seed_db_command():
 @click.command('sync-powers')
 @with_appcontext
 def sync_powers_command():
-    """Sync default powers (abilities) — inserts any abilities in ABILITY_DATA that are missing from the DB.
+    """Sync default powers: key, insert missing, and correct uncustomised defaults.
 
-    Run this after adding new abilities to ability_data.py (e.g. Cheat Death) on an
-    existing database where seed-db would skip because the table is already populated.
+    Assigns catalogue keys, inserts abilities missing from the DB, and updates the
+    effect fields and descriptions of default powers a teacher has not customised.
+    Customised defaults are skipped and listed. Safe to run repeatedly.
 
     Usage:
         flask sync-powers
@@ -71,15 +72,23 @@ def sync_powers_command():
         if 'abilities' not in inspector.get_table_names():
             print("Abilities table does not exist. Run migrations first.")
             return
-        before = Ability.query.count()
-        seed_default_abilities(db, Ability)
-        after = Ability.query.count()
-        added = after - before
-        if added:
-            print(f"sync-powers: inserted {added} new ability/abilities.")
-        else:
-            print("sync-powers: all default abilities already present, nothing to insert.")
+        columns = {c['name'] for c in inspector.get_columns('abilities')}
+        if 'catalogue_key' not in columns:
+            print("Abilities table is missing catalogue_key. Run 'alembic upgrade head' first.")
+            return
+        from app.services.power_catalogue import sync_default_powers
+
+        report = sync_default_powers(db, Ability)
+        print(
+            "sync-powers: keyed {keyed}, updated {updated}, inserted {inserted}, "
+            "unchanged {unchanged}, skipped (customised) {skipped}".format(
+                skipped=len(report['skipped_customised']), **report
+            )
+        )
+        for name in report['skipped_customised']:
+            print(f"  skipped (customised): {name}")
     except Exception as e:
+        db.session.rollback()
         print(f"Error syncing powers: {e}")
 
 

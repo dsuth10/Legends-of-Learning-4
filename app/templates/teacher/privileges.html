@@ -1,0 +1,177 @@
+{% extends "teacher/base_dashboard.html" %}
+
+{% block title %}Privilege Requests{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h2 class="mb-0"><i class="fas fa-hand-paper"></i> Privilege Requests</h2>
+  <form method="get" class="d-flex align-items-center gap-2">
+    <label for="class-filter" class="me-2 mb-0">Classroom</label>
+    <select id="class-filter" name="class_id" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All classrooms</option>
+      {% for c in classes %}
+      <option value="{{ c.id }}" {% if selected_class and selected_class.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between">
+    <strong>Waiting for you</strong>
+    <span class="badge bg-primary" id="pending-total">{{ pending|length }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0" id="pending-table">
+      <thead>
+        <tr>
+          <th>Requested</th><th>Student</th><th>Character</th><th>Privilege</th><th>What it means</th><th>Scope</th><th>Power held</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in pending %}
+        <tr data-request-id="{{ r.id }}">
+          <td class="text-nowrap">{{ r.created_local or '—' }}</td>
+          <td>{{ r.student_name or '—' }}</td>
+          <td>{{ r.character_name }}</td>
+          <td><strong>{{ r.ability_name }}</strong></td>
+          <td class="small text-muted">{{ r.ability_description }}</td>
+          <td>{% if r.scope == 'clan' %}Clan{% if r.clan_name %}: {{ r.clan_name }}{% endif %}{% else %}Individual{% endif %}</td>
+          <td>{{ r.cost_held }}</td>
+          <td class="text-nowrap">
+            <button class="btn btn-sm btn-success approve-btn" data-request-id="{{ r.id }}">Approve</button>
+            <button class="btn btn-sm btn-outline-danger deny-btn" data-request-id="{{ r.id }}">Deny</button>
+          </td>
+        </tr>
+        {% else %}
+        <tr id="no-pending"><td colspan="8" class="text-center text-muted py-3">No requests waiting.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer small text-muted">Times are school-local. Requests expire at the end of the school day and the power is refunded.</div>
+</div>
+
+{% if selected_class %}
+<div class="card mb-4">
+  <div class="card-header"><strong>Privileges allowed in {{ selected_class.name }}</strong></div>
+  <div class="card-body">
+    <p class="small text-muted">Switched-off privileges stay visible to students but can't be requested. Requests already waiting can still be decided.</p>
+    <div class="row">
+      {% for s in privilege_settings %}
+      <div class="col-md-6 col-lg-4 mb-2">
+        <div class="form-check form-switch">
+          <input class="form-check-input privilege-toggle" type="checkbox" id="priv-{{ s.ability_id }}" data-ability-id="{{ s.ability_id }}" {% if s.enabled %}checked{% endif %}>
+          <label class="form-check-label" for="priv-{{ s.ability_id }}" title="{{ s.description }}">
+            {{ s.name }} <span class="text-muted small">{% if s.class_restriction %}({{ s.class_restriction }}){% else %}(Any class){% endif %}</span>
+          </label>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}
+<p class="text-muted small">Choose a classroom above to switch individual privileges on or off.</p>
+{% endif %}
+
+<div class="card">
+  <div class="card-header"><strong>Decided today</strong></div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Decided</th><th>Student</th><th>Character</th><th>Privilege</th><th>Outcome</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for r in history %}
+        <tr>
+          <td class="text-nowrap">{{ r.decided_local or '—' }}</td>
+          <td>{{ r.student_name or '—' }}</td>
+          <td>{{ r.character_name }}</td>
+          <td>{{ r.ability_name }}</td>
+          <td>
+            {% set colour = {'approved': 'success', 'denied': 'danger', 'cancelled': 'secondary', 'expired': 'warning'} %}
+            <span class="badge bg-{{ colour.get(r.status, 'secondary') }}">{{ r.status | capitalize }}</span>
+          </td>
+          <td class="small">{{ r.denial_reason or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Nothing decided yet today.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ super() }}
+<script>
+(function () {
+  const selectedClassId = {{ selected_class.id if selected_class else 'null' }};
+
+  async function postJson(url, body) {
+    const res = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+    });
+    return { status: res.status, data: await res.json() };
+  }
+
+  function removeRow(id) {
+    const row = document.querySelector('tr[data-request-id="' + id + '"]');
+    if (row) row.remove();
+    const left = document.querySelectorAll('#pending-table tbody tr[data-request-id]').length;
+    const total = document.getElementById('pending-total');
+    if (total) total.textContent = String(left);
+    if (left === 0) window.location.reload();
+  }
+
+  async function decide(id, action, reason) {
+    const body = action === 'deny' ? { reason: reason || null } : {};
+    try {
+      const { data } = await postJson('/teacher/api/privileges/' + id + '/' + action, body);
+      if (data.success) {
+        removeRow(id);
+      } else {
+        alert(data.message || 'Could not update the request.');
+        window.location.reload();
+      }
+    } catch (e) {
+      alert('Network error.');
+    }
+  }
+
+  document.querySelectorAll('.approve-btn').forEach(btn => {
+    btn.addEventListener('click', () => decide(btn.dataset.requestId, 'approve'));
+  });
+  document.querySelectorAll('.deny-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const reason = window.prompt('Optional reason for the student (shown to them):', '');
+      if (reason === null) return;
+      decide(btn.dataset.requestId, 'deny', reason.trim().slice(0, 200));
+    });
+  });
+
+  document.querySelectorAll('.privilege-toggle').forEach(input => {
+    input.addEventListener('change', async () => {
+      input.disabled = true;
+      try {
+        const { data } = await postJson('/teacher/api/classes/' + selectedClassId + '/privilege-settings', {
+          ability_id: parseInt(input.dataset.abilityId, 10),
+          enabled: input.checked,
+        });
+        if (!data.success) {
+          alert(data.message || 'Could not save.');
+          input.checked = !input.checked;
+        }
+      } catch (e) {
+        alert('Network error.');
+        input.checked = !input.checked;
+      }
+      input.disabled = false;
+    });
+  });
+})();
+</script>
+{% endblock %}

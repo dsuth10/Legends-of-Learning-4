@@ -60,6 +60,14 @@
   border-color: #c4a15a;
   outline: none;
 }
+.power-tile-icon,
+.power-tile-fallback {
+  margin: 0.15rem 0 0.35rem 0.35rem;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  color: #5c4a32;
+}
 .power-tile-kicker {
   font-size: 0.7rem;
   letter-spacing: 0.12em;
@@ -320,6 +328,13 @@
     <div class="col-sm-6 col-xl-4 power-tile-wrap" data-class="{{ class_key }}">
       <button type="button" class="power-tile" data-power-id="{{ ab.id }}" data-class="{{ class_key }}" aria-haspopup="dialog">
         <span class="power-tile-kicker">{{ class_key }} · {{ ab.tier }}</span>
+        {% set tile_icon = power_dossiers.get(ab.id|string, {}).get('icon_url') %}
+        {% set type_icons = {'attack': 'fa-khanda', 'defense': 'fa-shield-halved', 'heal': 'fa-heart-pulse', 'buff': 'fa-arrow-trend-up', 'debuff': 'fa-arrow-trend-down', 'utility': 'fa-wand-magic-sparkles'} %}
+        {% if tile_icon %}
+        <img src="{{ tile_icon }}" alt="" class="power-tile-icon" width="28" height="28">
+        {% else %}
+        <i class="fa-solid {{ type_icons.get(ab.type, 'fa-bolt') }} power-tile-fallback" aria-hidden="true"></i>
+        {% endif %}
         <span class="power-tile-name">{{ ab.name }}</span>
         <span class="power-tile-meta">Lv {{ ab.level_requirement }} · {{ ab.pp_cost }} PP · {{ ab.cost }} Power · {{ ab.type }}</span>
       </button>
@@ -564,10 +579,20 @@
     const icon = TYPE_ICONS[power.type] || 'fa-bolt';
     const typeEl = document.getElementById('power-dossier-type');
     typeEl.replaceChildren();
-    const typeIcon = document.createElement('i');
-    typeIcon.className = 'fa-solid ' + icon;
-    typeIcon.setAttribute('aria-hidden', 'true');
-    typeEl.append(typeIcon, ' ' + titleCase(power.type));
+    if (power.icon_url) {
+      const img = document.createElement('img');
+      img.src = power.icon_url;
+      img.alt = '';
+      img.width = 28;
+      img.height = 28;
+      img.className = 'me-1';
+      typeEl.append(img, ' ' + titleCase(power.type));
+    } else {
+      const typeIcon = document.createElement('i');
+      typeIcon.className = 'fa-solid ' + icon;
+      typeIcon.setAttribute('aria-hidden', 'true');
+      typeEl.append(typeIcon, ' ' + titleCase(power.type));
+    }
     document.getElementById('power-dossier-lore').textContent = power.description || 'No description yet.';
     document.getElementById('stat-level').textContent = String(power.level_requirement);
     document.getElementById('stat-pp').textContent = String(power.pp_cost);

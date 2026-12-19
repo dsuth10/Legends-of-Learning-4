@@ -26,6 +26,13 @@ Run against a **copy** of the production database first (`instance/legends.db` â
 
 ## 2. Automated tests
 
+Recorded 19 December 2026 (Australia/Brisbane):
+
+- Baseline before implementation, with local Alembic history stubs so the test database could migrate: 337 passed, 3 failed (`scripts/test_gold_chart_fix.py`, `tests/test_models.py::test_class_capacity`, `tests/test_quest_models.py::TestQuest::test_quest_availability`).
+- After implementation: 425 passed, 1 skipped, and the same 3 pre-existing failures.
+- `instance/legends.db` was not present in this environment. The migration round-trip (`upgrade`, `downgrade -1`, `upgrade`) and `flask sync-powers` twice were run on scratch SQLite databases. The first sync printed `keyed 33, updated 33, inserted 0, unchanged 0, skipped (customised) 0`. The second printed `keyed 0, updated 0, inserted 0, unchanged 33, skipped (customised) 0`.
+- `app/models/ability_data.py` is 607 lines because it holds the 33-row catalogue. Sync logic lives in `app/services/power_catalogue.py`.
+
 ```bash
 pytest tests/test_privileges.py tests/test_protection.py tests/test_power_catalogue.py tests/test_powers.py -q
 pytest -q                                # full suite; compare against the 2 known pre-existing failures

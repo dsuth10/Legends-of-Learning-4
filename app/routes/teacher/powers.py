@@ -25,6 +25,12 @@ def _default_sort_key(ability):
     )
 
 
+def _icon_url(ability):
+    from app.services.power_catalogue import icon_url_for
+
+    return icon_url_for(ability)
+
+
 def _power_dossier(ability):
     prerequisite = ability.prerequisite
     return {
@@ -44,6 +50,7 @@ def _power_dossier(ability):
         'special_effect': ability.special_effect or '',
         'prerequisite': prerequisite.name if prerequisite else '',
         'is_default': bool(ability.is_default),
+        'icon_url': _icon_url(ability),
     }
 
 

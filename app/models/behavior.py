@@ -107,8 +107,23 @@ class BehaviorIncident(Base):
         nullable=True,
     )
     description = db.Column(db.Text, nullable=False)
+    # Spec 006 breakdown: hp_requested = hp_absorbed + hp_redirected + hp_deducted
+    hp_requested = db.Column(db.Integer, nullable=False, default=0)
+    hp_absorbed = db.Column(db.Integer, nullable=False, default=0)
+    hp_redirected = db.Column(db.Integer, nullable=False, default=0)
+    guarded_by_character_id = db.Column(
+        db.Integer,
+        db.ForeignKey("characters.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
-    character = db.relationship("Character", backref=db.backref("behavior_incidents", lazy="dynamic"))
+    character = db.relationship(
+        "Character",
+        foreign_keys=[character_id],
+        backref=db.backref("behavior_incidents", lazy="dynamic"),
+    )
+    guarded_by = db.relationship("Character", foreign_keys=[guarded_by_character_id])
     classroom = db.relationship("Classroom", backref=db.backref("behavior_incidents", lazy="dynamic"))
     infraction = db.relationship("BehaviorInfraction", backref=db.backref("incidents", lazy="dynamic"))
     applied_by = db.relationship("User", foreign_keys=[applied_by_user_id])

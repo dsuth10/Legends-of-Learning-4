@@ -44,6 +44,12 @@ def power_icon_for_ability(ability: Any) -> str:
     return _POWER_ICONS.get(str(ability_type or "").strip().lower(), "bolt")
 
 
+def _power_icon_url(ability):
+    from app.services.power_catalogue import icon_url_for
+
+    return icon_url_for(ability)
+
+
 def _bar_percent(current: Optional[int], maximum: Optional[int]) -> int:
     if not maximum or maximum <= 0:
         return 0
@@ -176,4 +182,5 @@ def student_chrome_context(user) -> Dict[str, Any]:
         "power_points": power_points,
         "current_endpoint": endpoint,
         "power_icon_for_ability": power_icon_for_ability,
+        "power_icon_url_for": _power_icon_url,
     }

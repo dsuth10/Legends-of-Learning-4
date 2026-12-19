@@ -364,8 +364,14 @@ class StatusEffect(Base):
     amount = db.Column(db.Integer, nullable=False)
     expires_at = db.Column(DateTime, nullable=False)
     source = db.Column(db.String(64), nullable=True)  # Ability or character name
+    # Shields (effect_type='shield'): HP the shield can still absorb; None for other effects
+    remaining_amount = db.Column(db.Integer, nullable=True)
 
     character = db.relationship('Character', back_populates='status_effects')
+
+    __table_args__ = (
+        db.Index('idx_status_effects_char_type_exp', 'character_id', 'effect_type', 'expires_at'),
+    )
 
     def is_active(self):
         return self.expires_at > datetime.now(timezone.utc).replace(tzinfo=None)

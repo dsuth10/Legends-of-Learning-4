@@ -8,7 +8,12 @@
             {% for ability in equipped_abilities[:6] %}
                 <div class="flex flex-col items-center">
                     <div class="w-14 h-14 rounded-full border-2 border-gray-400 dark:border-gray-600 overflow-hidden shadow-md bg-gray-800 flex items-center justify-center text-white">
+                        {% set icon_url = power_icon_url_for(ability) if power_icon_url_for is defined else none %}
+                        {% if icon_url %}
+                        <img src="{{ icon_url }}" alt="" class="w-10 h-10 object-contain">
+                        {% else %}
                         <span class="material-icons text-2xl" aria-hidden="true">{{ power_icon_for_ability(ability) }}</span>
+                        {% endif %}
                     </div>
                     <span class="text-xs mt-2 text-center text-gray-600 dark:text-gray-400">{{ ability.name }}</span>
                 </div>
@@ -51,6 +56,22 @@
         <span class="font-semibold">{{ f.character_name or 'Ally' }}</span>{% if not loop.last %}, {% endif %}
       {% endfor %}
       — open <a class="underline font-semibold text-white" href="{{ url_for('student.powers') }}">Powers</a> and use Revive or Cheat Death on them.
+    </div>
+    {% endif %}
+    {% if (active_shields|default([])) or incoming_guard|default(none) or (outgoing_guards|default([])) %}
+    <div class="absolute bottom-4 left-4 z-30 max-w-xs rounded-xl bg-white/90 dark:bg-gray-900/90 px-4 py-3 shadow-lg text-sm" data-protection-panel>
+      {% if active_shields|default([]) %}
+      <div class="font-semibold text-gray-800 dark:text-gray-100 mb-1"><span class="material-icons text-base align-middle" aria-hidden="true">shield</span> Shields</div>
+      <ul class="mb-2 text-gray-700 dark:text-gray-200">
+        {% for sh in active_shields %}<li>{{ sh.source }}: {{ sh.remaining }} HP left</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if incoming_guard|default(none) %}
+      <div class="text-gray-700 dark:text-gray-200">Guarded by <strong>{{ incoming_guard.guardian_name }}</strong> ({{ incoming_guard.source }})</div>
+      {% endif %}
+      {% for g in outgoing_guards|default([]) %}
+      <div class="text-gray-700 dark:text-gray-200">You are guarding <strong>{{ g.protected_name }}</strong></div>
+      {% endfor %}
     </div>
     {% endif %}
     <div class="absolute inset-0 z-0">
