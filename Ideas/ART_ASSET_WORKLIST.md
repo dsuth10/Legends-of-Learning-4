@@ -18,7 +18,7 @@ This replaces the 21 September estimates. Earlier agent messages, the PR descrip
 | Character backgrounds | Levels 1, 2 and 3 | PR #5 wires level-aware backgrounds on active Character and Equipment pages. Disposable-browser smoke confirmed real portrait/background paths on Character and Equipment. Level-boundary checks at 1, 10, 11, 20 and 21 remain. |
 | Quest cast and symbols | 12: five givers, four badges, three reward symbols | PR #5 uses XP, gold and item symbols in Adventure reward previews. Quest-giver portraits still need a presenter-selection design; legacy Quests redirects to Adventures. |
 | Class avatars / clan icons / achievement badges | 6 class avatars, 10 clan icons, 6 badges | Reuse; migrate old persisted clan paths and review consistency. No new commission. |
-| Power icons | 0 | Retain 33 default powers; resolve effect contract, then commission one per stable key. |
+| Power icons | 0 | Effect contract is resolved in spec 006. Commission one icon per stable key in `specs/006-powers-that-matter/contracts/catalogue.md`. |
 | Battle opponents | 4 in PR #4 | PR #5 wires local portraits with a text/icon fallback on Arena, fight and results. Battle portrait browser review remains open. |
 
 The equipment file tiers are **18 tier 1 + 16 tier 2 + 9 tier 3 = 43**. These are filename tiers, not rarity counts. The current seed contains 24 added entries compared with its original 19-entry group; the old bow already points at a tier-2 filename. Neither “21 all-tier-1 entries” nor “32 new entries” describes this checkout.
@@ -40,7 +40,7 @@ Asset compression is largely complete: 48 portraits are 256×256; PR #4 re-expor
 | 1 — Catalogue and rules owner | Equipment identities/sync; approved powers list and effect corrections; stable icon keys | 0 | Existing and fresh database copies converge safely; exact icon manifest is stable |
 | 2 — Character and shop owner | Portrait selection/progression, backdrops, equipment cards/slots and clan URL compatibility | 1 for migrations | Correct art for all classes/options/bands and a buy/equip/reload walkthrough |
 | 3 — Adventure and battle owner | PNG node rendering/defaults, background picker, selective reuse of quest pack, opponent portraits | 0; 1 for shared schema changes | Editor, saved map and player agree; all opponent images appear |
-| 4 — Art owner | Four opponents and five node symbols first; 33 power icons after effect contract | Stable brief below | Files match manifest, small-size readability and style review |
+| 4 — Art owner | Four opponents and five node symbols first; 33 power icons now that the effect contract is settled | Stable brief below, keys in `specs/006-powers-that-matter/contracts/catalogue.md` | Files match manifest, small-size readability and style review |
 | 5 — Integrator | Review focused follow-up PRs, test a database copy, merge and verify deployed result | 1–4 | No broken paths, no lost inventory/identity, user visual acceptance recorded |
 
 These workstream boundaries were used to split PR #5 implementation across agents; the table records their acceptance criteria. Remaining browser and database-copy acceptance should stay with the integrator. Existing fonts/CSS fallbacks allow wiring changes to proceed before power art arrives.
@@ -78,9 +78,11 @@ Source: `app/models/equipment_data.py`, `app/commands.py`, `app/models/equipment
 
 **User decision, 23 September:** retain all **33 default powers**: Warrior 9, Sorcerer 10, Druid 9, universal 5. Keep their current names, class assignments and prerequisite graph. The old examples “Strike / Guard / Rally”, “Bolt / Shield / Focus” and “Heal / Entangle / Renew” are not the seeded list and must not drive commissions.
 
-The following is a catalogue/name freeze for planning, not a claim that current runtime behaviour or balance is accepted. Proposed stable keys are `{class}_{snake_case_name}` (use `universal` for shared powers, omit apostrophes). Store the key independently of editable display names; use it in an icon manifest. The current Ability model has neither a stable slug nor an image field. Backfill known defaults without replacing IDs or teacher edits. Existing `sync-powers` is additive by name and will not apply corrected effects to existing rows.
+Stable keys are `{class}_{snake_case_name}` (use `universal` for shared powers, omit apostrophes). `Ability.catalogue_key` stores the key independently of the display name. `flask sync-powers` backfills keys and corrected effects on uncustomised defaults without replacing IDs. Icon files are `static/images/powers/{catalogue_key}.png`.
 
-Before commissioning this pack, resolve these concrete effect contracts:
+The effect contract is resolved by [spec 006](../specs/006-powers-that-matter/spec.md). Stable keys, corrected kinds and descriptions are in [contracts/catalogue.md](../specs/006-powers-that-matter/contracts/catalogue.md). Drop finished files at `static/images/powers/{catalogue_key}.png`; the app shows the image when the file exists and the type icon otherwise. The notes below are the questions that contract answered:
+
+The questions that were open before commissioning:
 
 - **Unbreakable:** description says +15 defence to the clan, but type `buff` creates a power status effect. Recommended correction: retain the name and shield concept, make it a defence effect.
 - **Last Stand:** currently a timed defence effect, not an automatic rescue from 0 HP. Retain that effect and make wording truthful; use shield imagery rather than resurrection imagery. Any interception mechanic would need separate implementation.
@@ -146,9 +148,9 @@ Each row below becomes `static/images/powers/{filename}`. Level, activation cost
 
 These five node symbols complete a consistent raster set; the application can continue using existing font fallbacks until they are ready. Opponent files match existing seed paths deliberately.
 
-### Batch B — after power effect contract is accepted (33)
+### Batch B — power effect contract accepted (33)
 
-Create exactly the 33 power PNGs listed in section 4. Names and roster are retained by user decision; generation is deferred until descriptions, effect semantics and the stable-key mapping are settled. No power artwork was generated during this planning task.
+Create exactly the 33 power PNGs listed in section 4. Names and roster are retained by user decision. Filenames are the catalogue keys in [specs/006-powers-that-matter/contracts/catalogue.md](../specs/006-powers-that-matter/contracts/catalogue.md), saved as `static/images/powers/{catalogue_key}.png`. Descriptions and effect kinds in that contract are the ones the icons should depict.
 
 ### Optional, not in the required queue (2)
 
@@ -177,4 +179,4 @@ Create exactly the 33 power PNGs listed in section 4. Names and roster are retai
 
 ## 7. Immediate next checkpoint
 
-Review [PR #5 — art integration wiring](https://github.com/dsuth10/Legends-of-Learning-4/pull/5) (**open**) and validate the equipment migration/sync on a recoverable database copy. Completed disposable-browser smoke on a temporary database confirmed Adventure editor icons/background picker, student-map progression/reward symbols, and Character/Equipment rendering with real catalogue paths. PR #5 fixes the shared-header fallback with neutral `/static/avatars/default.svg` art and a teacher-specific fallback. Battle portraits and full interaction/level-boundary checks remain open. The combined focused integration suite passed 148 tests; the full suite passed 335 and failed two unrelated classroom/legacy quest tests. Both failures were reproduced against baseline source `4251d46` with its historical ignored migration files restored for test setup. Do not treat passing tests or a merged PR as live-deployment or database evidence. Batch B waits for the power effect contract. After visual review, decide whether to regenerate the six Warrior level-1 scenes to match the newer cut-out style.
+Review [PR #5 — art integration wiring](https://github.com/dsuth10/Legends-of-Learning-4/pull/5) (**open**) and validate the equipment migration/sync on a recoverable database copy. Completed disposable-browser smoke on a temporary database confirmed Adventure editor icons/background picker, student-map progression/reward symbols, and Character/Equipment rendering with real catalogue paths. PR #5 fixes the shared-header fallback with neutral `/static/avatars/default.svg` art and a teacher-specific fallback. Battle portraits and full interaction/level-boundary checks remain open. The combined focused integration suite passed 148 tests; the full suite passed 335 and failed two unrelated classroom/legacy quest tests. Both failures were reproduced against baseline source `4251d46` with its historical ignored migration files restored for test setup. Do not treat passing tests or a merged PR as live-deployment or database evidence. Batch B can start: the power effect contract is in `specs/006-powers-that-matter/contracts/catalogue.md`. After visual review, decide whether to regenerate the six Warrior level-1 scenes to match the newer cut-out style.

@@ -4,6 +4,9 @@
 
 {% block shell_main %}
 <div class="h-full overflow-y-auto py-8 px-4">
+  {% set pending_by_ability = pending_by_ability|default({}) %}
+  {% set disabled_privilege_ids = disabled_privilege_ids|default([]) %}
+  {% set my_requests = my_requests|default({'pending': [], 'recent': []}) %}
   <div class="max-w-5xl mx-auto">
     <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
       <div>
@@ -43,6 +46,31 @@
     </div>
     {% endif %}
 
+    {% set all_requests = (my_requests.pending or []) + (my_requests.recent or []) %}
+    {% if all_requests %}
+    <section class="mb-8 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4" data-my-requests>
+      <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">My requests</h2>
+      <ul class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+        {% for r in all_requests[:10] %}
+        <li class="py-2 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            <strong>{{ r.ability_name }}</strong>{% if r.scope == 'clan' %} <span class="text-xs text-gray-500">(clan)</span>{% endif %}
+            <span class="text-xs text-gray-500 ml-2">{{ r.cost_held }} power {% if r.status in ('denied', 'cancelled', 'expired') %}refunded{% else %}held{% endif %}</span>
+          </span>
+          <span class="flex items-center gap-2">
+            {% set chip = {'pending': 'bg-amber-100 text-amber-900', 'approved': 'bg-green-100 text-green-800', 'denied': 'bg-red-100 text-red-800', 'cancelled': 'bg-gray-100 text-gray-700', 'expired': 'bg-gray-100 text-gray-700'} %}
+            <span class="text-xs font-semibold rounded-full px-2 py-1 {{ chip.get(r.status, '') }}">{{ r.status | capitalize }}</span>
+            {% if r.denial_reason %}<span class="text-xs text-gray-600 dark:text-gray-300">“{{ r.denial_reason }}”</span>{% endif %}
+            {% if r.status == 'pending' %}
+            <button type="button" class="cancel-btn text-xs underline text-gray-600 dark:text-gray-300" data-request-id="{{ r.id }}">Cancel</button>
+            {% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     {% for tier_label, tier_title in [('basic', 'Basic'), ('advanced', 'Advanced'), ('elite', 'Elite')] %}
     {% set rows = powers_by_tier.get(tier_label, []) %}
     {% if rows %}
@@ -54,7 +82,14 @@
         <div class="rounded-xl border p-4 shadow-sm {% if row.learned %}border-green-500 bg-green-50/50 dark:bg-green-900/20{% elif row.can_learn %}border-amber-400 bg-amber-50/40 dark:bg-amber-900/10{% else %}border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800{% endif %}">
           <div class="flex justify-between items-start gap-2">
             <div>
-              <h3 class="font-bold text-gray-900 dark:text-white">{{ ab.name }}</h3>
+              <h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                {% if row.icon_url %}
+                <img src="{{ row.icon_url }}" alt="" class="w-7 h-7 object-contain">
+                {% else %}
+                <span class="material-icons text-xl" aria-hidden="true">{{ power_icon_for_ability(ab) }}</span>
+                {% endif %}
+                {{ ab.name }}
+              </h3>
               <p class="text-xs text-gray-500 mt-1">
                 {% if ab.class_restriction %}{{ ab.class_restriction }}{% else %}Any class{% endif %}
                 &middot; Lv {{ ab.level_requirement }}+
@@ -80,7 +115,16 @@
           {% if ab.description %}
           <p class="text-sm text-gray-600 dark:text-gray-300 mt-2">{{ ab.description }}</p>
           {% endif %}
-          {% if row.learned %}
+          {% if row.learned and ab.id in pending_by_ability %}
+          <div class="mt-3 flex flex-wrap gap-2 items-center" data-privilege-state="pending">
+            <span class="text-xs font-semibold rounded-full bg-amber-100 text-amber-900 px-2 py-1">Waiting for teacher</span>
+            <button type="button" class="cancel-btn text-xs font-medium text-gray-600 dark:text-gray-300 underline" data-request-id="{{ pending_by_ability[ab.id].id }}">Cancel request</button>
+          </div>
+          {% elif row.learned and ab.id in disabled_privilege_ids %}
+          <div class="mt-3" data-privilege-state="disabled">
+            <span class="text-xs font-semibold rounded-full bg-gray-200 text-gray-700 px-2 py-1">Unavailable in this class</span>
+          </div>
+          {% elif row.learned %}
           <div class="mt-3 flex flex-wrap gap-2 items-center">
             <label class="text-xs text-gray-500">Target</label>
             <select class="target-select text-sm border rounded px-2 py-1 dark:bg-gray-900 dark:border-gray-600" data-ability-id="{{ ab.id }}">
@@ -177,7 +221,10 @@ document.querySelectorAll('.use-btn').forEach(function(btn) {
       });
       const data = await res.json();
       if (status) status.textContent = data.message || '';
-      if (data.success) {
+      if (data.success && data.pending) {
+        alert(data.message);
+        window.location.reload();
+      } else if (data.success) {
         window.location.reload();
       } else {
         alert(data.message || 'Could not use power.');
@@ -186,6 +233,29 @@ document.querySelectorAll('.use-btn').forEach(function(btn) {
       alert('Network error.');
     }
     btn.disabled = false;
+  });
+});
+
+document.querySelectorAll('.cancel-btn').forEach(function(btn) {
+  btn.addEventListener('click', async function() {
+    btn.disabled = true;
+    try {
+      const res = await fetch('/student/abilities/requests/' + btn.getAttribute('data-request-id') + '/cancel', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.reload();
+      } else {
+        alert(data.message || 'Could not cancel request.');
+        btn.disabled = false;
+      }
+    } catch (e) {
+      alert('Network error.');
+      btn.disabled = false;
+    }
   });
 });
 </script>

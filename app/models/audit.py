@@ -34,6 +34,9 @@ class EventType(Enum):
     ADVENTURE_NODE_START = 'ADVENTURE_NODE_START'
     ADVENTURE_NODE_COMPLETE = 'ADVENTURE_NODE_COMPLETE'
     ADVENTURE_COMPLETE = 'ADVENTURE_COMPLETE'
+    PRIVILEGE_REQUEST = 'PRIVILEGE_REQUEST'
+    PRIVILEGE_DECISION = 'PRIVILEGE_DECISION'
+    HP_PROTECTED = 'HP_PROTECTED'
 
 class AuditLog(Base):
     """Model for tracking important game events and changes.
@@ -97,6 +100,9 @@ class AuditLog(Base):
         'ADVENTURE_NODE_START': 'Adventure node started',
         'ADVENTURE_NODE_COMPLETE': 'Adventure node completed',
         'ADVENTURE_COMPLETE': 'Adventure completed',
+        'PRIVILEGE_REQUEST': 'Privilege requested',
+        'PRIVILEGE_DECISION': 'Privilege request decided',
+        'HP_PROTECTED': 'HP loss absorbed or redirected',
     }
     
     @classmethod

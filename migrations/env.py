@@ -25,6 +25,7 @@ from app.models.teacher import Teacher
 from app.models.shop_config import ShopItemOverride
 from app.models.shop import ShopPurchase
 from app.models.audit import AuditLog
+from app.models.power_effects import PrivilegeRequest, ClassroomPrivilegeSetting, PowerGuard
 from app.models.assist_log import AssistLog
 from app.models.classroom_tool import ClassroomToolConfig  # noqa: F401 — register with metadata
 from app.models.audio_meter import AudioMeterSession, AudioMeterSessionStatus  # noqa: F401

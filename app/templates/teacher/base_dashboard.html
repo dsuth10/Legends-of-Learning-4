@@ -43,6 +43,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if active_page == 'privileges' %}active{% endif %}" href="{{ url_for('teacher.privileges_page') }}">
+                            <i class="fas fa-hand-paper"></i> Requests
+                            {% if pending_privilege_count %}<span class="badge bg-danger ms-1" data-privilege-badge>{{ pending_privilege_count }}</span>{% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if active_page == 'shop' %}active{% endif %}" href="{{ url_for('teacher.shop') }}">
                             <i class="fas fa-store"></i> Shop Config
                         </a>

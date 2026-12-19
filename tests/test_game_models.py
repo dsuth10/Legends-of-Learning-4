@@ -471,7 +471,9 @@ def test_api_ability_invalid_target(client, db_session, login_student, student_c
     assert 'Target not found' in data['message']
 
 def test_api_buff_ability(client, db_session, login_student, student_character, api_buff_ability, api_buff_char_ability):
-    # Use buff ability on self
+    # Focus powers grant spendable power immediately and create no status effect.
+    student_character.power = 40
+    db.session.commit()
     resp = client.post('/student/abilities/use', json={
         'ability_id': api_buff_ability.id,
         'target_id': student_character.id,
@@ -480,12 +482,11 @@ def test_api_buff_ability(client, db_session, login_student, student_character, 
     data = resp.get_json()
     assert resp.status_code == 200
     assert data['success']
-    assert 'Buffed' in data['message']
-    # Stat should be increased
-    assert student_character.total_power == student_character.power + api_buff_ability.power
-    # StatusEffect should exist
+    assert 'gained' in data['message']
+    db.session.refresh(student_character)
+    assert student_character.power == 45
     effects = student_character.status_effects.all()
-    assert any(e.effect_type == 'buff' for e in effects)
+    assert not any(e.effect_type == 'buff' for e in effects)
 
 def test_api_debuff_ability(client, db_session, login_student, student_character, api_debuff_ability, api_debuff_char_ability, clanmate):
     # Use debuff ability on clanmate
@@ -514,22 +515,23 @@ def test_api_protect_ability(client, db_session, login_student, student_characte
     data = resp.get_json()
     assert resp.status_code == 200
     assert data['success']
-    assert 'Protected' in data['message']
-    # Stat should be increased
-    assert student_character.total_defense == student_character.defense + api_protect_ability.power
-    # StatusEffect should exist
+    assert 'shield' in data['message'].lower()
+    # Shields do not change the defense stat.
+    assert student_character.total_defense == student_character.defense
     effects = student_character.status_effects.all()
-    assert any(e.effect_type == 'protect' for e in effects)
+    shield = next(e for e in effects if e.effect_type == 'shield')
+    assert shield.remaining_amount == api_protect_ability.power
 
 def test_api_buff_stack_and_expire(client, db_session, login_student, student_character, api_buff_ability, api_buff_char_ability):
-    # Use buff ability twice (stack)
+    # Two focus uses add spendable power. The gain does not expire.
+    student_character.power = 30
+    db.session.commit()
     resp1 = client.post('/student/abilities/use', json={
         'ability_id': api_buff_ability.id,
         'target_id': student_character.id,
         'context': 'general'
     })
     assert resp1.get_json()['success']
-    # Simulate cooldown expiry
     ca = CharacterAbility.query.filter_by(character_id=student_character.id, ability_id=api_buff_ability.id).first()
     ca.last_used_at = datetime.utcnow() - timedelta(seconds=api_buff_ability.cooldown + 1)
     db.session.commit()
@@ -539,14 +541,9 @@ def test_api_buff_stack_and_expire(client, db_session, login_student, student_ch
         'context': 'general'
     })
     assert resp2.get_json()['success']
-    # Stat should reflect both buffs
-    total_buff = sum(e.amount for e in student_character.status_effects.filter_by(effect_type='buff'))
-    assert student_character.total_power == student_character.power + total_buff
-    # Expire all buffs
-    for effect in student_character.status_effects:
-        effect.expires_at = datetime.utcnow() - timedelta(seconds=1)
-    db.session.commit()
-    assert student_character.total_power == student_character.power
+    db.session.refresh(student_character)
+    assert student_character.power == 40
+    assert student_character.status_effects.filter_by(effect_type='buff').count() == 0
 
 def test_api_invalid_buff_target(client, db_session, login_student, api_buff_ability, api_buff_char_ability):
     # Use buff ability on invalid target

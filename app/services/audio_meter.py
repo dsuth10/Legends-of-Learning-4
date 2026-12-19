@@ -361,14 +361,29 @@ def record_trigger(session: AudioMeterSession, level: Optional[float] = None) ->
     _require_active(session)
     session.trigger_count = int(session.trigger_count or 0) + 1
     damaged_ids = []
+    protection_changes = []
     damage_amount = 0
     applied = False
     if session.hp_damage_enabled:
         damage_amount = int(session.hp_damage_amount or 0)
         if damage_amount > 0:
             applied = True
+            from app.services import protection
+
             for character in _load_snapshot_characters(session):
-                character.take_damage(damage_amount)
+                outcome = protection.apply_protected_hp_loss(character, damage_amount)
+                if outcome.guardian is not None:
+                    outcome.guardian.gain_experience(protection.guard_xp(damage_amount))
+                    db.session.add(outcome.guardian)
+                if outcome.absorbed or outcome.redirected:
+                    protection_changes.append(
+                        {
+                            "character_id": character.id,
+                            "absorbed": outcome.absorbed,
+                            "redirected": outcome.redirected,
+                            "applied": outcome.applied,
+                        }
+                    )
                 damaged_ids.append(character.id)
             _write_penalty_audits(session, damaged_ids, damage_amount)
 
@@ -381,6 +396,7 @@ def record_trigger(session: AudioMeterSession, level: Optional[float] = None) ->
         "potential_gold": tier_amount(session.base_gold, session.trigger_count),
         "hp_damage_applied": applied,
         "damaged_character_ids": damaged_ids,
+        "protection": protection_changes,
         "damage_amount": damage_amount if applied else 0,
         "level": level,
     }

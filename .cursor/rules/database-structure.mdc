@@ -25,6 +25,9 @@ alwaysApply: true
   - `CursedDieFace` (`cursed_die_faces`): Six configurable Cursed Die sentences per classroom
   - `BehaviorIncident` (`behavior_incidents`): Log of HP deductions for behavior
   - `FallenEvent` (`fallen_events`): 0 HP fall, rescue window, die roll / rescue resolution
+  - `PrivilegeRequest` (`privilege_requests`): held-cost classroom privilege awaiting a teacher decision; links to `Character`, `Classroom`, `Ability`, optional `Clan`
+  - `ClassroomPrivilegeSetting` (`classroom_privilege_settings`): per-classroom enable/disable of a privilege power; unique on classroom + ability
+  - `PowerGuard` (`power_guards`): one-use Protect Ally link from a guardian `Character` to a protected `Character`
 
 - **Adventures Tables & Models:**
   - `Adventure` (`adventures`): Teacher-authored quest map; links to `User` (teacher), has many `AdventureNode`, `AdventureEdge`, `AdventureAssignment`
@@ -58,6 +61,11 @@ alwaysApply: true
   - **Classroom <-> ClassroomBehaviorSettings**: One-to-one (settings.classroom_id → Classroom.id)
   - **Classroom <-> BehaviorInfraction / CursedDieFace / BehaviorIncident / FallenEvent**: One-to-many
   - **Character <-> BehaviorIncident / FallenEvent**: One-to-many on incidents and fall events
+  - **Character <-> PrivilegeRequest**: One-to-many (`privilege_requests.character_id`)
+  - **Classroom <-> PrivilegeRequest / ClassroomPrivilegeSetting**: One-to-many
+  - **Ability <-> ClassroomPrivilegeSetting**: One-to-many
+  - **Character <-> PowerGuard**: One-to-many as guardian and as protected character
+  - **BehaviorIncident <-> PowerGuard**: Optional (`power_guards.incident_id`); incident may record `guarded_by_character_id`
   - **User (teacher) <-> Adventure**: One-to-many (Adventure.teacher_id → User.id)
   - **Adventure <-> AdventureNode / AdventureEdge / AdventureAssignment**: One-to-many
   - **AdventureNode <-> NodeReward / NodeConsequence / CharacterNodeProgress**: One-to-many
@@ -81,6 +89,8 @@ alwaysApply: true
   - AchievementBadge ⟷ (Clan, Character)
   - User (teacher) ⟶ Adventure ⟶ (AdventureNode, AdventureEdge, AdventureAssignment)
   - Character ⟶ (CharacterAdventureProgress, CharacterNodeProgress) ⟶ AdventureNode
+  - Character ⟶ PrivilegeRequest ⟶ Classroom
+  - Character ⟶ PowerGuard ⟶ Character (guardian / protected)
 
 - **Best Practices:**
   - Use foreign keys and association tables for all relationships
