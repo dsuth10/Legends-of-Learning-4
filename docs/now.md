@@ -19,7 +19,7 @@ Last reviewed: 2026-12-19
 
 **Powers that matter (spec 006).** Spec: [specs/006-powers-that-matter/spec.md](../specs/006-powers-that-matter/spec.md). Only 9 of the 33 default powers currently change anything observable. This feature turns the 12 classroom-privilege powers into teacher-approved requests, makes shields and Protect Ally reduce behaviour HP loss, makes focus powers grant spendable power, stops ordinary heals reviving fallen characters, corrects descriptions, and gives each default a stable key and icon slot.
 
-Next checkpoint: review the spec's Assumptions (cost held on request, absorb-and-consume shields, end-of-day expiry, advance Protect Ally guard), then run `/speckit.plan`. Settling this spec resolves the art worklist's "power effect contract" and unblocks Batch B (33 power icons).
+Next checkpoint: plan is written ([plan.md](../specs/006-powers-that-matter/plan.md), with research, data model, contracts and quickstart). Run `/speckit.tasks` next. Settling this spec resolves the art worklist's "power effect contract" and unblocks Batch B (33 power icons); the corrected catalogue is in [contracts/catalogue.md](../specs/006-powers-that-matter/contracts/catalogue.md).
 
 Carried over from art integration: [PR #5](https://github.com/dsuth10/Legends-of-Learning-4/pull/5) is merged. Database-copy validation of the equipment migration, battle-portrait browser review and level-boundary portrait checks remain open in the [Art and asset worklist](../Ideas/ART_ASSET_WORKLIST.md). Production database and live deployment verification remain separate. Quest-giver portraits still need a presenter-selection design. Adventures Phase 6 remains parked.
 
@@ -52,7 +52,7 @@ Use this table instead of creating another tool.
 | System | Location | Role | Status |
 |--------|----------|------|--------|
 | **Now / Next (this file)** | `docs/now.md` | What to work on *now* | **Use this** |
-| **Speckit** | `specs/001-adventures-map-system/`, `specs/002-adventure-editor-enhancements/`, `specs/003-adventure-player-polish/`, `specs/004-student-ui-gaps/`, `specs/005-audio-meter-targeting/`, `specs/006-powers-that-matter/`, `.specify/` | Spec → plan → tasks for one feature | 001–005 shipped; 006 spec in review. |
+| **Speckit** | `specs/001-adventures-map-system/`, `specs/002-adventure-editor-enhancements/`, `specs/003-adventure-player-polish/`, `specs/004-student-ui-gaps/`, `specs/005-audio-meter-targeting/`, `specs/006-powers-that-matter/`, `.specify/` | Spec → plan → tasks for one feature | 001–005 shipped; 006 planned. |
 | **Constitution** | `constitution.md` | Coding/architecture gates for Speckit plans | Active |
 | **Adventures roadmap** | `Ideas/Adventures Quest Map System - Roadmap.md` | Product vision and later phases | Draft; 001 implemented most of Phases 0–4 |
 | **BMAD brownfield docs** | `docs/index.md`, `docs/project-overview.md`, `docs/architecture.md`, … | Codebase snapshot for onboarding | Generated 2025-01-27; useful background, not a backlog |

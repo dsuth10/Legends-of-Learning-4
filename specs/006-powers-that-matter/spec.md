@@ -227,7 +227,7 @@ The project owner runs the power sync on an existing classroom database. Default
 - **Shields and guards last until used or the end of the classroom's day.** The current 5–10 minute durations are too short to matter in a lesson. Teachers can still shorten a power's duration when editing it.
 - **Protect Ally is applied in advance, not chosen at the moment of HP loss.** Classcraft lets Warriors respond as damage happens, but this app has no real-time prompt during a teacher's deduction. A one-use guard set up in advance gives the same "take the hit" outcome without one.
 - **Focus powers grant spendable power immediately**, which is what their current descriptions already promise students. The temporary ceiling increase is removed.
-- **"End of the classroom's day"** means local midnight in the school's timezone, using whatever timezone handling the app already applies to daily features. No per-classroom timezone setting is added.
+- **"End of the classroom's day"** means local midnight in the school's timezone. The app has no timezone handling today (everything is UTC, and UTC midnight is 10 am in Brisbane), so one app-wide school timezone setting is added, defaulting to Australia/Brisbane. No per-classroom timezone setting is added.
 - **Learning cost, unlock levels, class assignments, prerequisites, activation costs and the four-equipped-slot rule do not change.** Only effects and descriptions are corrected.
 - **No push notifications.** Teachers see request counts when they view their classroom, and students see outcomes on their next page view.
 - **Out of scope**: random daily events, boss battles, parent views, reactive (real-time) Protect prompts, new powers, and balance changes beyond FR-024–FR-027.
